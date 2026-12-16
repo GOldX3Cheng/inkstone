@@ -42,6 +42,8 @@ const workersDev = (process.env.INKSTONE_WORKERS_DEV ?? 'false') === 'true'
 const cfg = JSON.parse(readFileSync(CONFIG_PATH, 'utf8'))
 
 cfg.account_id = accountId
+// 保留 Cloudflare dashboard 中未写入配置文件的明文变量；加密 secrets 本就不会被部署删除。
+cfg.keep_vars = true
 
 // ---- D1：绑定已有库（保数据核心）----
 const d1 = (cfg.d1_databases ?? []).find((x) => x.binding === 'DB')

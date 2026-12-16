@@ -28,13 +28,35 @@ jobs:
 
       - name: Sync upstream
         id: sync
-        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4
-        with:
-          upstream_sync_repo: shuaiplus/inkstone
-          upstream_sync_branch: main
-          target_sync_branch: main
-          target_repo_token: ${{ secrets.SYNC_TOKEN }}
-          test_mode: false
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B main origin/main
+
+          git remote add upstream "https://github.com/shuaiplus/inkstone.git" 2>/dev/null || \
+            git remote set-url upstream "https://github.com/shuaiplus/inkstone.git"
+          git fetch upstream main
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "No new commits to sync."
+            echo "has_new_commits=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! git merge --no-edit upstream/main; then
+            echo "::error::Upstream merge conflict; aborting sync. Deployment will not run."
+            git merge --abort || true
+            exit 1
+          fi
+
+          if ! git merge-base --is-ancestor upstream/main HEAD; then
+            echo "::error::Upstream main is not an ancestor after merge; refusing to push or deploy."
+            exit 1
+          fi
+
+          git push origin HEAD:main
+          echo "has_new_commits=true" >> "$GITHUB_OUTPUT"
 
       # 门禁：上游有新版（同步产生新提交）或手动触发时才部署
       - name: Setup Node.js

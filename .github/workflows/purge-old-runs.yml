@@ -6,7 +6,7 @@ on:
       days:
         description: 'Delete workflow runs older than this many days'
         required: false
-        default: '2'
+        default: '14'
   schedule:
     - cron: '37 1 * * *'   # daily 01:37 UTC (Beijing 09:37), after sync-deploy
 
@@ -25,7 +25,7 @@ jobs:
       - name: Delete runs older than threshold
         env:
           GH_TOKEN: ${{ github.token }}
-          DAYS: ${{ github.event.inputs.days || '2' }}
+          DAYS: ${{ github.event.inputs.days || '14' }}
         run: |
           set -euo pipefail
           cutoff=$(date -u -d "-${DAYS} days" +%Y-%m-%dT%H:%M:%SZ)
