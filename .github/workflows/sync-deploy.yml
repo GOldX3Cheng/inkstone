@@ -16,12 +16,13 @@ jobs:
   sync-and-deploy:
     name: Sync upstream then deploy if changed
     runs-on: ubuntu-latest
-    if: ${{ github.event.repository.fork }}
+    if: ${{ github.event.repository.fork && github.ref == 'refs/heads/main' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: main
           # 必须给 checkout 传 PAT：它会把凭据写进 git remote，
           # GITHUB_TOKEN 无法推送 .github/workflows/ 变更（上游改 CI 时会同步失败）
           token: ${{ secrets.SYNC_TOKEN }}
