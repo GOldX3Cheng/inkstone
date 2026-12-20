@@ -33,7 +33,7 @@ jobs:
           echo "Deleting runs created before ${cutoff} (older than ${DAYS} days)"
           deleted=0
           # 只拉第 1 页：每删一条列表就前移，翻页会漏删
-          for round in $(seq 1 200); do
+          for _ in $(seq 1 200); do
             ids=$(gh api "repos/${{ github.repository }}/actions/runs?per_page=100&page=1" \
                     --jq ".workflow_runs[] | select(.created_at < \"${cutoff}\") | .id")
             [ -z "$ids" ] && break
