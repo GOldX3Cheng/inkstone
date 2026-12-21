@@ -5,7 +5,7 @@ permissions:
 
 on:
   schedule:
-    - cron: "13 0 * * *" # 每日 UTC 00:13（北京 08:13）；错开整点避开 GitHub 调度高峰
+    - cron: "13 */6 * * *" # 每 6 小时 UTC 13 分；错开整点，降低 GitHub 调度延迟影响
   workflow_dispatch: # 可手动强制部署（即使上游无更新）
 
 concurrency:
